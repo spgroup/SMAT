@@ -25,7 +25,23 @@ from nimrod.tools.jacoco import Jacoco
 from nimrod.input_parsing.input_parser import CsvInputParser, JsonInputParser
 
 
-def get_test_suite_generators(config: Dict[str, Any]) -> List[TestSuiteGenerator]:
+def get_llm_test_suite_generators(config: Dict[str, Any]) -> List[TestSuiteGenerator]:
+  """
+  Creates test suite generators for all available LLM models configured in api_params.
+  Each model gets its own generator instance to enable parallel processing and comparison.
+  """
+  generators: List[TestSuiteGenerator] = list()
+  api_params = config.get('api_params', {})
+  
+  for model_key, model_config in api_params.items():
+    # Create a generator for each configured model
+    generator = OllamaTestSuiteGenerator(Java(), model_key, model_config)
+    generators.append(generator)
+    
+  return generators
+
+
+def get_test_suite_generators(config: Dict[str, str]) -> List[TestSuiteGenerator]:
   config_generators = config.get(
       'test_suite_generators', ['randoop', 'randoop-modified', 'evosuite', 'evosuite-differential', 'ollama', 'project'])
   generators: List[TestSuiteGenerator] = list()
@@ -40,20 +56,15 @@ def get_test_suite_generators(config: Dict[str, Any]) -> List[TestSuiteGenerator
   if 'evosuite-differential' in config_generators:
     generators.append(EvosuiteDifferentialTestSuiteGenerator(Java()))
   if 'ollama' in config_generators:
-    # Create one generator instance for each configured model
-    api_params = config.get('api_params', {})
-    if api_params:
-      for model_key, model_config in api_params.items():
-        generators.append(OllamaTestSuiteGenerator(Java(), model_key, model_config))
-    else:
-      generators.append(OllamaTestSuiteGenerator(Java()))
+    # Create one generator for each configured model
+    generators.extend(get_llm_test_suite_generators(config))
   if 'project' in config_generators:
     generators.append(ProjectTestSuiteGenerator(Java()))
 
   return generators
 
 
-def get_output_generators(config: Dict[str, Any]) -> List[OutputGenerator]:
+def get_output_generators(config: Dict[str, str]) -> List[OutputGenerator]:
   config_generators = config.get(
       'output_generators', ['behavior_changes', 'semantic_conflicts', 'test_suites'])
   generators: List[OutputGenerator] = list()
@@ -69,7 +80,7 @@ def get_output_generators(config: Dict[str, Any]) -> List[OutputGenerator]:
   return generators
 
 
-def parse_scenarios_from_input(config: Dict[str, Any]) -> List[MergeScenarioUnderAnalysis]:
+def parse_scenarios_from_input(config: Dict[str, str]) -> List[MergeScenarioUnderAnalysis]:
     json_input = config.get('input_path', "")
     csv_input_path = config.get('path_hash_csv', "")
 
