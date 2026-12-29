@@ -17,6 +17,7 @@ from nimrod.test_suite_generation.generators.randoop_test_suite_generator import
 from nimrod.test_suite_generation.generators.evosuite_differential_test_suite_generator import EvosuiteDifferentialTestSuiteGenerator
 from nimrod.test_suite_generation.generators.evosuite_test_suite_generator import EvosuiteTestSuiteGenerator
 from nimrod.test_suite_generation.generators.ollama_test_suite_generator import OllamaTestSuiteGenerator
+from nimrod.test_suite_generation.generators.opencode_test_suite_generator import OpenCodeTestSuiteGenerator
 from nimrod.test_suite_generation.generators.project_test_suite_generator import ProjectTestSuiteGenerator
 from nimrod.test_suites_execution.main import TestSuitesExecution, TestSuiteExecutor
 from nimrod.tools.bin import MOD_RANDOOP, RANDOOP
@@ -49,6 +50,9 @@ def get_test_suite_generators(config: Dict[str, Any]) -> List[TestSuiteGenerator
       generators.append(OllamaTestSuiteGenerator(Java()))
   if 'project' in config_generators:
     generators.append(ProjectTestSuiteGenerator(Java()))
+  # Opt-in only (not in the default list): requires the `opencode` CLI on PATH
+  if 'opencode' in config_generators:
+    generators.append(OpenCodeTestSuiteGenerator(Java()))
 
   return generators
 

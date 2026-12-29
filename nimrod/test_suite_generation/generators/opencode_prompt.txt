@@ -1,0 +1,9 @@
+You are in a Maven project set up to test the compiled code of project "{project_name}" ({branch} version), which is available on the classpath as a jar: {jar_path}
+
+Target classes and methods (also in targets.json):
+{targets}
+
+If a sources/ folder exists, it contains the base, left, right and merge versions of each target class.
+
+Write JUnit 4 tests for the target methods in src/test/java. Use only the public API of the classes under test.
+Run `mvn -q test-compile` and fix every compilation error until the tests compile. Do not modify pom.xml.

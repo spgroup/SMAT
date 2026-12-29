@@ -21,7 +21,7 @@ This property contains a path to the JSON file which contains input scenarios fo
 The following properties are related to the Test Suites Generation step.
 
 ### test_suite_generators
-This property consists of an array with the name of the Generators which will be used in SMAT during Test Suite Generation step. If not set, all the implemented generators will be used. Valid values are: `randoop`, `randoop-modified`, `evosuite`, `evosuite-differential` and `project`.
+This property consists of an array with the name of the Generators which will be used in SMAT during Test Suite Generation step. If not set, all the implemented generators will be used. Valid values are: `randoop`, `randoop-modified`, `evosuite`, `evosuite-differential`, `ollama`, `project` and `opencode` (`opencode` is never enabled by default).
 
 ### test_suite_generation_search_time_available
 This property is only used if deterministic test suite generation is disabled. It allows to customize the time **in seconds** provided for each generator during Test Suite Generation. Default value is 300 seconds.
@@ -34,6 +34,22 @@ If set to true, SMAT will use deterministic versions of its generators, i.e., th
 
 ### test_suite_generation_seed
 When `generate_deterministic_test_suites` is set to true, the user customizes the seed that is provided for the invoked test generation tools. Default value is `42`.
+
+### opencode_params
+Used by the `opencode` generator, which runs the [OpenCode](https://opencode.ai) CLI (`opencode run`) inside a Maven project that has the scenario jar as a dependency, then splits the JUnit 4 tests it writes into one class per test. The `opencode` binary must be on `PATH`, and Maven must have its plugins cached or be able to reach its plugin repository.
+
+```json
+"opencode_params": {
+  "model": "anthropic/claude-sonnet-5-5",
+  "timeout_seconds": 1800,
+  "prompt_template_path": "/path/to/prompt.txt",
+  "java_version": "1.8"
+}
+```
+- `model`: `provider/model` passed to `opencode run --model`. If omitted, OpenCode's own default is used.
+- `timeout_seconds`: maximum duration of an OpenCode run. Default is 1800.
+- `prompt_template_path`: prompt file. Default is `nimrod/test_suite_generation/generators/opencode_prompt.txt`. The placeholders `{project_name}`, `{targets}`, `{jar_path}` and `{branch}` are filled in.
+- `java_version`: compiler source/target in the generated `pom.xml`. Default is `1.8`.
 
 ## Output Generation
 The following properties are related to the Output Generation step.
