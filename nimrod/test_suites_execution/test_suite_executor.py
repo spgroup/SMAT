@@ -109,7 +109,7 @@ class TestSuiteExecutor:
             output = command.decode('unicode_escape')
 
             # Special handling for LLM-generated test classes
-            if test_suite.generator_name not in ["RANDOOP", "EVOSUITE", "RANDOOP_MODIFIED", "EVOSUITE_DIFFERENTIAL", "PROJECT_TEST"]:
+            if test_suite.generator_name not in ["RANDOOP", "EVOSUITE", "RANDOOP_MODIFIED", "EVOSUITE_DIFFERENTIAL", "PROJECT_TEST", "OPENCODE"]:
                 parts = test_class.replace(".java", "").split("_")
                 if len(parts) >= 2:
                     test_class_num = parts[-2] + parts[-1]

@@ -17,6 +17,7 @@ from nimrod.test_suite_generation.generators.randoop_test_suite_generator import
 from nimrod.test_suite_generation.generators.evosuite_differential_test_suite_generator import EvosuiteDifferentialTestSuiteGenerator
 from nimrod.test_suite_generation.generators.evosuite_test_suite_generator import EvosuiteTestSuiteGenerator
 from nimrod.test_suite_generation.generators.ollama_test_suite_generator import OllamaTestSuiteGenerator
+from nimrod.test_suite_generation.generators.opencode_test_suite_generator import OpencodeTestSuiteGenerator
 from nimrod.test_suite_generation.generators.project_test_suite_generator import ProjectTestSuiteGenerator
 from nimrod.test_suites_execution.main import TestSuitesExecution, TestSuiteExecutor
 from nimrod.tools.bin import MOD_RANDOOP, RANDOOP
@@ -27,7 +28,7 @@ from nimrod.input_parsing.input_parser import CsvInputParser, JsonInputParser
 
 def get_test_suite_generators(config: Dict[str, Any]) -> List[TestSuiteGenerator]:
   config_generators = config.get(
-      'test_suite_generators', ['randoop', 'randoop-modified', 'evosuite', 'evosuite-differential', 'ollama', 'project'])
+      'test_suite_generators', ['randoop', 'randoop-modified', 'evosuite', 'evosuite-differential', 'ollama', 'opencode', 'project'])
   generators: List[TestSuiteGenerator] = list()
 
   if 'randoop' in config_generators:
@@ -47,6 +48,8 @@ def get_test_suite_generators(config: Dict[str, Any]) -> List[TestSuiteGenerator
         generators.append(OllamaTestSuiteGenerator(Java(), model_key, model_config))
     else:
       generators.append(OllamaTestSuiteGenerator(Java()))
+  if 'opencode' in config_generators:
+    generators.append(OpencodeTestSuiteGenerator(Java(), config.get('opencode_params', {})))
   if 'project' in config_generators:
     generators.append(ProjectTestSuiteGenerator(Java()))
 

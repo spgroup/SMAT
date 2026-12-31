@@ -40,5 +40,9 @@ COPY --chown=appuser:appuser requirements.txt .
 RUN python3 -m pip install --no-cache-dir --upgrade pip && \
     python3 -m pip install --no-cache-dir -r requirements.txt ruff mypy pytest
 
+# 5. Install OpenCode (coding agent used by the OPENCODE test suite generator)
+RUN su - appuser -c 'curl -fsSL https://opencode.ai/install | bash'
+ENV PATH="/home/appuser/.opencode/bin:$PATH"
+
 USER appuser
 CMD ["/bin/bash", "-i"]
